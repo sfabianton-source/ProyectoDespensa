@@ -1,8 +1,9 @@
 // Service Worker para permitir uso offline
-const CACHE_NAME = 'despensa-v1';
+const CACHE_NAME = 'despensa-v2';
 const urlsToCache = [
   '/main.html',
   '/script.js',
+  '/styles.css',
   '/manifest.json',
   '/'
 ];

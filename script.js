@@ -10,6 +10,7 @@ let inventario = [];
 let searchQuery = '';
 try {
   const stored = localStorage.getItem("inventario");
+  inventario = stored ? JSON.parse(stored) : [];
 } catch (e) {
   inventario = [];
 }
@@ -37,7 +38,7 @@ function optionElements(arr, selected, includeEmpty = true, emptyLabel = '--') {
 }
 
 function render() {
-  tablaBody.innerHTML = "";
+  const fragment = document.createDocumentFragment();
   const q = (searchQuery || '').trim().toLowerCase();
   inventario.forEach((item, index) => {
     if (q && !(String(item.nombre || '').toLowerCase().includes(q))) return;
@@ -74,8 +75,10 @@ function render() {
         </button>
       </td>
     `;
-    tablaBody.appendChild(tr);
+    fragment.appendChild(tr);
   });
+  tablaBody.innerHTML = '';
+  tablaBody.appendChild(fragment);
 }
 
 function guardar() {
