@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#3498db" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%233498db' width='192' height='192'/><text x='50%' y='50%' font-size='80' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='central'>D</text></svg>" />
+  <title>Inventario de Despensa</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #fafafa;
+      color: #333;
+    }
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      text-align: center;
+      color: #2c3e50;
+    }
+    .item {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      background: #fff;
+      padding: 1rem;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    input {
+      padding: 0.6rem;
+      flex: 1 1 150px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      background: #fff;
+      font-size: 1rem;
+      color: inherit;
+      box-sizing: border-box;
+    }
+    select {
+      /* default table selects remain borderless; form selects will be styled separately */
+      padding: 0.6rem;
+      flex: 1 1 150px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      font-size: 1rem;
+      color: inherit;
+      box-sizing: border-box;
+    }
+
+    /* Homogeneizar visual del formulario de alta */
+    .item input,
+    .item select {
+      height: 42px;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #ccc;
+      background: #fff;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    .item select { background: #fff; }
+    .item button {
+      height: 42px;
+      padding: 0 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    button {
+      padding: 0.6rem 1rem;
+      background: #3498db;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #2980b9;
+    }
+    #lista {
+      margin-top: 1.5rem;
+    }
+    .producto {
+      background: white;
+      padding: 1rem;
+      border-radius: 12px;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .campo strong {
+      color: #2c3e50;
+    }
+  </style>
+</head>
+<body>
+  <h1>Inventario de Despensa</h1>
+  <div class="item" style="flex-wrap: wrap; gap: 0.5rem;">
+    <input id="nombre" placeholder="Producto" />
+    <select id="categoria"></select>
+    <input id="cantidad" type="number" step="1" min="0" placeholder="Cantidad" />
+    <select id="unidad"></select>
+    <select id="estado"></select>
+    <select id="ubicacion"></select>
+    <input id="caducidad" type="date" placeholder="Caducidad" />
+    <button id="btn-agregar">Agregar</button>
+  </div>
+
+  <div style="margin-top:0.8rem;">
+    <input id="buscar" placeholder="Buscar producto..." style="width:100%; padding:0.6rem; border:1px solid #ccc; border-radius:8px; box-sizing:border-box;" />
+  </div>
+
+  <table style="width:100%; margin-top:1.5rem; border-collapse:collapse; background:white; box-shadow:0 1px 5px rgba(0,0,0,0.1);">
+    <thead id="lista">
+      <tr style="background:#ecf0f1; text-align:left;">
+        <th>Producto</th>
+        <th>Categoría</th>
+        <th>Cantidad</th>
+        <th>Unidad</th>
+        <th>Estado</th>
+        <th>Ubicación</th>
+        <th>Comprar</th>
+        <th>Caducidad</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="tabla-body"></tbody>
+  </table>
+
+  <div style="margin-top:0.5rem; display:flex; gap:0.5rem; justify-content: right;">
+    <button id="btn-export">Exportar JSON</button>
+    <button id="btn-import">Importar JSON</button>
+    <input id="file-import" type="file" accept="application/json" style="display:none" />
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Registrar service worker para PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(err => console.log('SW error:', err));
+    }
+  </script>
+  <style>
+    table th, table td { padding: 0.75rem; border-bottom: 1px solid #eee; }
+    table thead th { padding-top: 1rem; padding-bottom: 1rem; text-align: center; }
+    /* Centrar contenido en todas las columnas excepto la primera (Producto) */
+    table tbody td { text-align: center; }
+    table tbody td:first-child { text-align: left; }
+    tr:hover { background: #fbfdff; }
+    .icon-btn { background: transparent; border: none; padding: 6px; margin-right:6px; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px }
+    .icon-btn svg { width:18px; height:18px; display:block; fill:currentColor }
+    .icon-btn.del { color: #000; background: transparent; }
+    .icon-btn:hover { filter: brightness(0.95); }
+    .qty-controls { display:inline-flex; align-items:center; gap:8px }
+    .qty-btn { width:22px; height:22px; border-radius:6px; border:1px solid #e0e0e0; background:#fff; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; font-size:14px; line-height:1 }
+    .qty-btn.inc { background:#2ecc71; color:#fff; border:none }
+    .qty-btn.dec { background:#e74c3c; color:#fff; border:none }
+    .qty-value { min-width:36px; display:inline-block; text-align:center; font-weight:600 }
+  </style>
+</body>
+</html>
